@@ -1,0 +1,6 @@
+config.yaml
+seen.json
+__pycache__/
+*.pyc
+.venv/
+venv/

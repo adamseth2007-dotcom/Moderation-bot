@@ -1,0 +1,100 @@
+# =====================================================================
+#  Reddit Mod Watch Bot — configuration
+#  Copy this file to  config.yaml  and edit. config.yaml is git-ignored.
+#  Everything the bot does is controlled from here. The bot is READ-ONLY:
+#  it never removes, reports, or edits anything on Reddit. It only watches
+#  and notifies you.
+# =====================================================================
+
+reddit:
+  # Credentials from https://www.reddit.com/prefs/apps  (create a "script" app)
+  client_id: "YOUR_CLIENT_ID"
+  client_secret: "YOUR_CLIENT_SECRET"
+  # A unique, descriptive user agent. Reddit requires this.
+  user_agent: "mod-watch-bot/1.0 by u/your_username"
+
+  # Which subreddit to watch (no "r/" prefix).
+  subreddit: "your_subreddit"
+
+  # What to scan.
+  scan_posts: true
+  scan_comments: true
+
+  # How many recent items to look back through on the very first run,
+  # so you don't get flooded by history.
+  initial_backfill: 25
+
+# ---------------------------------------------------------------------
+#  DETECTION RULES  — turn each detector on/off and tune it.
+#  A single item can trip multiple detectors; you'll see all reasons.
+# ---------------------------------------------------------------------
+detectors:
+
+  # 1) Reddit's built-in NSFW / over_18 flag.
+  nsfw:
+    enabled: true
+
+  # 2) Keyword / regex matching against title + body text.
+  keywords:
+    enabled: true
+    case_sensitive: false
+    # Plain words/phrases (matched as whole words where possible).
+    words:
+      - "buy now"
+      - "free crypto"
+      - "onlyfans"
+    # Full regular expressions for advanced patterns.
+    regex:
+      - "\\b(?:t\\.me|telegram)\\b"        # telegram invite spam
+      - "https?://\\S*\\.(?:ru|tk|top)\\b" # sketchy TLDs
+
+  # 3) Spam / link filters.
+  links:
+    enabled: true
+    # Any post/comment linking to these domains is flagged.
+    blacklisted_domains:
+      - "bit.ly"
+      - "tinyurl.com"
+      - "grabify.link"
+    # Flag if the body contains more than this many links.
+    max_links: 3
+    # Flag crossposts (often used for spam/brigading).
+    flag_crossposts: false
+
+  # 4) Account-quality checks (new / low-karma accounts).
+  account:
+    enabled: true
+    min_account_age_days: 7      # flag accounts younger than this
+    min_combined_karma: 50       # flag accounts below this total karma
+
+# ---------------------------------------------------------------------
+#  NOTIFICATIONS  — where flagged items get sent.
+# ---------------------------------------------------------------------
+notifications:
+  # Discord: create a webhook in Channel Settings > Integrations > Webhooks
+  discord:
+    enabled: true
+    webhook_url: "https://discord.com/api/webhooks/XXX/YYY"
+
+  # Email digest via SMTP (e.g. Gmail App Password, SendGrid, etc.)
+  email:
+    enabled: true
+    smtp_host: "smtp.gmail.com"
+    smtp_port: 587
+    use_tls: true
+    username: "you@gmail.com"
+    password: "YOUR_APP_PASSWORD"      # use an app password, not your login
+    from_addr: "you@gmail.com"
+    to_addrs:
+      - "mod1@example.com"
+      - "mod2@example.com"
+
+# ---------------------------------------------------------------------
+#  RUNTIME
+# ---------------------------------------------------------------------
+runtime:
+  # Seconds between scan cycles when running in loop mode.
+  poll_interval_seconds: 60
+  # File used to remember already-seen items so mods aren't notified twice.
+  seen_db_path: "seen.json"
+  log_level: "INFO"   # DEBUG, INFO, WARNING, ERROR
